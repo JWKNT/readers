@@ -12,14 +12,14 @@ function setup() {
   const requests = new Map();
   const nodes = new Map();
   const node = selector => {
-    if (!nodes.has(selector)) nodes.set(selector, { hidden: false, value: '', dataset: {}, classList: { toggle() {} }, setAttribute(name, value) { this[name] = value; } });
+    if (!nodes.has(selector)) nodes.set(selector, { hidden: false, value: '', dataset: {}, classList: { toggle() {} }, replaceChildren(content) { this.content=content; }, setAttribute(name, value) { this[name] = value; } });
     return nodes.get(selector);
   };
   const current = { id: 'a', title: 'A', html: '<p>A</p>', volume: 'one' };
   const state = { manifest: { title: 'Book', defaultChapter: 'a', chapters: [current, { id: 'b' }, { id: 'c' }] }, chapter: current, cache: new Map(), token: 0, loading: false };
   const errors = [], passages = [];
   const context = {
-    state, $: node, $$: () => [], document: {}, sourceWording: false, edition: null,
+    state, $: node, $$: () => [], document: { createElement(tag) { assert.equal(tag, 'template'); return { content: {} }; } }, sourceWording: false, edition: null,
     chapter: id => state.manifest.chapters.find(c => c.id === id),
     route: () => context.currentRoute,
     getJSON: path => { const request = deferred(); requests.set(path, request); return request.promise; },

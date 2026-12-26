@@ -180,3 +180,35 @@ mark{background:color-mix(in srgb,var(--ink) 9%,var(--paper));text-decoration-co
 .static-contents li { margin: 0; break-inside: avoid; }
 .static-contents a { display: block; padding-block: .33rem; line-height: 1.35; text-decoration: none; }
 .static-contents a:hover, .static-contents a:focus-visible { text-decoration: underline; }
+
+.running-title { display: none; }
+@media (min-width: 920px) {
+  .appearance .running-title {
+    display: block;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 15rem);
+    text-align: center;
+    color: var(--muted-strong);
+    font: .9375rem/1.4 var(--book-serif);
+  }
+  .running-title cite { color: var(--ink); }
+}
+.word-popup.in-margin {
+  padding: 16px 18px;
+  border-top: 2px solid var(--blue);
+}
+.in-margin .word-popup-head h2 { color: var(--blue-dark); }
+.word-popup p { text-align: start; text-wrap: pretty; }
+.word-popup #word-sources:not(:empty) {
+  margin-top: .8rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: .45rem;
+  font-size: .8125rem;
+}
+#word-sources a { overflow-wrap: anywhere; }
+.margin-note p { text-align: start; text-wrap: pretty; }
+.margin-note.is-active .margin-term, .note-leaders path.is-active { color: var(--blue-dark); }
