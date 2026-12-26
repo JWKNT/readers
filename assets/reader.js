@@ -291,10 +291,19 @@
       for(const c of state.search){if(c.kind==='reference')continue;if(scope==='chapter'&&c.id!==state.chapter.id)continue;if(scope==='through'&&c.index>state.chapter.index)continue;
         for(const p of c.paragraphs){const at=norm(p.text).indexOf(needle);if(at<0)continue;count++;if(found.length<60)found.push({c,p,at});}
       }
+      let lastChapter;
       for(const {c,p,at} of found){const a=document.createElement('a');a.className='search-result';a.href='#'+c.id+'/'+p.id;const start=Math.max(0,at-60),end=Math.min(p.text.length,at+q.length+100);
         const excerpt=(start?'…':'')+esc(p.text.slice(start,at))+'<mark>'+esc(p.text.slice(at,at+q.length))+'</mark>'+esc(p.text.slice(at+q.length,end))+(end<p.text.length?'…':'');
-        a.innerHTML='<strong>'+esc(c.title)+'</strong><p>'+excerpt+'</p>';out.append(a);}
-      $('#search-status').textContent=count?`${count} matching paragraph${count===1?'':'s'}${count>60?'; showing the first 60':''}.`:'No matching paragraphs.';
+        // A chapter heading belongs to the group. Each excerpt is still a direct link.
+        if(lastChapter!==c.id){
+          const heading=document.createElement('h3');
+          heading.className='result-chapter';
+          heading.textContent=c.title;
+          out.append(heading);
+          lastChapter=c.id;
+        }
+        a.innerHTML='<p>'+excerpt+'</p>';out.append(a);}
+      $('#search-status').textContent=count?`${count} matching paragraph${count===1?'':'s'}${count>60?'. The list shows the first 60':''}.`:'No matching paragraphs.';
     }catch(e){if(serial===searchSequence)$('#search-status').textContent='Search could not load. The text is still available.';}
   }
   $('#search-input').addEventListener('input',debounce(doSearch,180));$('#search-scope').addEventListener('change',doSearch);
@@ -314,6 +323,11 @@
   window.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=null;progress();maskSidenotes();if(!popup.hidden)positionPopup();});},{passive:true});
   window.addEventListener('resize',()=>{positionPopup();progress();requestMarginLayout();});desktop.addEventListener('change',moveSearch);
   async function init() {
+    const back = document.createElement('a');
+    back.href = '../';
+    back.className = 'book-return';
+    back.textContent = '← Readers';
+    $('.appearance').prepend(back);
     moveSearch();
     try {const [m,g]=await Promise.all([getJSON('manifest.json'),getJSON('glossary.json')]);state.manifest=m;state.terms=new Map(g.map(x=>[x.id,x]));toc($('#desktop-contents'));toc($('#mobile-contents'));await navigate();}
     catch(e){showError(e);}

@@ -130,3 +130,53 @@ mark{background:color-mix(in srgb,var(--ink) 9%,var(--paper));text-decoration-co
 #word-popup { max-width: min(25rem, calc(100vw - 24px)); }
 
 .chapter-body :is(h1,h3,h4,h5,h6,th,td),.document :is(h3,h4,h5,h6){font-family:var(--book-reading)}
+
+/* Return to the catalogue without losing the dedicated Home control. */
+.appearance:has(.book-return) {
+  width: var(--site-frame-width, min(74rem, calc(100% - 5rem)));
+  justify-content: space-between;
+}
+.book-return { font: .875rem/1.4 var(--book-serif); text-decoration: none; }
+.book-return:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
+
+/* Keep a visible place in a long chapter list even after following a note. */
+.toc a[aria-current="page"] {
+  color: var(--blue-dark);
+  background: var(--surface-blue);
+  box-shadow: inset 2px 0 var(--blue);
+}
+.toc a[aria-current] .chapter-number { color: inherit; }
+.toc :is(a.single-label, a.story-link) { padding-inline-start: .65rem; }
+.toc details + details { border-top: 1px solid var(--line); padding-top: .75rem; }
+.progress-line span { background: var(--blue); }
+
+/* Group matching passages under the chapter title. */
+.result-chapter {
+  margin: 1.1rem 0 0;
+  padding-block-end: .45rem;
+  border-bottom: 1px solid var(--line-strong);
+  font: 700 .9375rem/1.35 var(--regal);
+}
+.result-chapter + .search-result, .search-result + .search-result {
+  margin: 0;
+  padding: .7rem .2rem;
+  border-bottom: 1px solid var(--line);
+}
+.search-result:hover, .search-result:focus-visible { background: var(--surface-blue); }
+
+/* These lists already carry the printed chapter numerals. Read each column
+   downwards before moving to the next, then begin a new row for each book. */
+.document:has(> .static-contents) {
+  max-width: 72rem;
+  width: var(--site-frame-width, min(74rem, calc(100% - 5rem)));
+  padding-inline: 0;
+}
+.document:has(> .static-contents) h2 {
+  margin: 1.5rem 0 .6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-strong);
+}
+.static-contents { columns: 19rem 3; column-gap: 2rem; padding: 0; margin: 0; list-style: none; }
+.static-contents li { margin: 0; break-inside: avoid; }
+.static-contents a { display: block; padding-block: .33rem; line-height: 1.35; text-decoration: none; }
+.static-contents a:hover, .static-contents a:focus-visible { text-decoration: underline; }
