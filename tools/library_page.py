@@ -1,6 +1,6 @@
 """Build the static catalog without touching any reader or chapter content.
 
-All importers share this renderer. The library supplies the order and titles;
+All importers share this renderer. The library supplies the order and titles within each section;
 manifests supply the existing first-chapter links for multi-volume readers.
 """
 from html import escape
@@ -19,6 +19,7 @@ def render_library(root=ROOT, library=None):
         library = json.loads((root / 'library.json').read_text())
     authors = list(dict.fromkeys(book['author'] for book in library))
     groups = []
+    story_groups = []
     for author in authors:
         books = [book for book in library if book['author'] == author]
         heading_id = AUTHOR_IDS.get(author, '-'.join(author.lower().split()) + '-title')
@@ -43,13 +44,18 @@ def render_library(root=ROOT, library=None):
         stories = [book for book in books if book.get('kind') == 'story']
         if stories:
             stories_id = 'stories-title' if author == 'Gene Wolfe' else heading_id + '-stories'
-            rows.append(f'<section class="short-stories" aria-labelledby="{stories_id}">\n'
-                        f'<h3 id="{stories_id}">Short stories</h3>\n<ul class="story-list">\n' +
-                        '\n'.join(f'<li><a href="{escape(book["id"])}/">{escape(book["title"])}</a></li>'
-                                  for book in stories) + '\n</ul>\n</section>')
-        groups.append(f'<section class="author-group" aria-labelledby="{heading_id}">\n'
-                      f'<h2 id="{heading_id}" class="author-heading" tabindex="-1">{escape(author)}</h2>\n'
-                      '<div class="author-books">\n' + '\n'.join(rows) + '\n</div>\n</section>')
+            story_groups.append(
+                f'<section class="author-group short-stories" aria-labelledby="{stories_id}">\n'
+                f'<div class="story-heading"><h2 id="{stories_id}" class="author-heading">'
+                f'Short stories <span>{escape(author)}</span></h2>\n'
+                f'<input type="search" aria-label="Find a story by {escape(author)}" placeholder="Find a story" hidden>\n'
+                '<p role="status"></p></div>\n<ul class="story-list">\n' +
+                '\n'.join(f'<li><a href="{escape(book["id"])}/">{escape(book["title"])}</a></li>'
+                          for book in stories) + '\n</ul>\n</section>')
+        if rows:
+            groups.append(f'<section class="author-group" aria-labelledby="{heading_id}">\n'
+                          f'<h2 id="{heading_id}" class="author-heading" tabindex="-1">{escape(author)}</h2>\n'
+                          '<div class="author-books">\n' + '\n'.join(rows) + '\n</div>\n</section>')
     page = '''<!doctype html>
 <html lang="en">
 <head>
@@ -59,9 +65,10 @@ def render_library(root=ROOT, library=None):
 <title>Readers</title>
 <script src="assets/theme/theme.js?v=theme-20260930-header-home"></script>
 <link rel="stylesheet" href="assets/theme/base.css?v=theme-20261009-reading-folio">
-<link rel="stylesheet" href="assets/library.css?v=library-20261009-reading-folio">
+<link rel="stylesheet" href="assets/library.css?v=library-20261225">
 <link rel="icon" href="assets/theme/favicons/readers.png">
 <script defer src="assets/retire-offline.js"></script>
+<script defer src="assets/library.js?v=library-20261225"></script>
 </head>
 <body class="library-page">
 <a class="skip-link" href="#catalog">Skip to books</a>
@@ -73,7 +80,7 @@ def render_library(root=ROOT, library=None):
 <span class="site-utility-pair"><a class="site-home" href="https://jehlp.net/" aria-label="Home — jehlp.net" title="Home — jehlp.net"><span aria-hidden="true">✳</span></a><button class="theme-toggle" data-theme-toggle aria-label="Change theme"></button></span>
 </header>
 <main class="library" id="catalog" tabindex="-1">
-''' + '\n'.join(groups) + '''
+''' + '\n'.join(groups + story_groups) + '''
 </main>
 </body>
 </html>

@@ -94,7 +94,7 @@ adding `?wording=source` before a chapter hash displays that wording.
 The landing-page catalog has its own `assets/library.css`, independent of the
 reading surface. Run `python3 tools/library_page.py` to regenerate `index.html`
 from `library.json` and the existing manifests. The EPUB and series importers
-use that same renderer, preserving the masthead, author jumps, and volume links.
+use that same renderer, preserving the masthead and volume links. The catalogue lists all books before the short stories. The optional title filter in `assets/library.js` leaves the complete story list available without JavaScript.
 Reviewed transcription repairs live in `data/editorial-corrections.json`; run
 `python3 tools/editorial.py` to replay them after editing an older export. The EPUB
 importers invoke this step automatically. Version 15 adds 335 repairs and restores

@@ -47,6 +47,14 @@ class LibraryPage(unittest.TestCase):
         self.assertEqual(len(self.library) + volume_links,
                          sum(not urlsplit(link).scheme and not link.startswith('#') for link in self.catalog.links))
 
+    def test_every_author_precedes_the_short_story_index(self):
+        stories = self.page.index('id="stories-title"')
+        for author in ('wolfe', 'liu', 'simmons'):
+            self.assertLess(self.page.index(f'id="{author}-title"'), stories)
+        self.assertIn('Short stories <span>Gene Wolfe</span>', self.page)
+        self.assertIn('placeholder="Find a story" hidden', self.page)
+        self.assertEqual(73, self.page[stories:].count('<li>'))
+
     def test_every_catalog_link_resolves(self):
         self.assertEqual(len(self.catalog.ids), len(set(self.catalog.ids)))
         for link in self.catalog.links:
@@ -92,7 +100,7 @@ class LibraryPage(unittest.TestCase):
 
     def test_landing_styles_do_not_load_book_typography(self):
         self.assertEqual(['assets/theme/base.css?v=theme-20261009-reading-folio',
-                          'assets/library.css?v=library-20261009-reading-folio'], self.catalog.styles)
+                          'assets/library.css?v=library-20261225'], self.catalog.styles)
         for page in ROOT.glob('*/index.html'):
             self.assertNotIn('assets/library.css', page.read_text(), str(page))
 
