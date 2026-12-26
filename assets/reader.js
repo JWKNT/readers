@@ -244,9 +244,47 @@
     const url=new URL(location.href);url.hash=state.chapter.id+'/'+block.id;
     history.replaceState(history.state,'',url);
   }
+  // Leave the chapter DOM intact so that linked notes and the margin
+  // annotations keep their original text nodes and positions.
+  function markSearchPassage() {
+    CSS.highlights?.delete('passage-match');
+    $('#reading .search-passage')?.classList.remove('search-passage');
+    $('.search-result[aria-current]')?.removeAttribute('aria-current');
+    const result=$$('.search-result').find(link=>link.hash===location.hash);
+    const {chapter,paragraph}=route();
+    const block=paragraph && document.getElementById(paragraph);
+    if(!result || chapter!==state.chapter?.id || !block || !$('#reading').contains(block))return;
+    result.setAttribute('aria-current','location');
+    block.classList.add('search-passage');
+    if(!CSS.highlights)return;
+    const needle=norm($('mark',result).textContent);
+    const nodes=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
+    // A phrase may cross italics or a linked word. Map its endpoints back
+    // to the original text before painting the range.
+    const text=norm(block.textContent);
+    if(!needle || text.length!==block.textContent.length)return;
+    const matches=new Highlight();
+    let node=nodes.nextNode(),offset=0;
+    function endpoint(index) {
+      while(node && offset+node.length<index){
+        offset+=node.length;
+        node=nodes.nextNode();
+      }
+      return [node,index-offset];
+    }
+    for(let i=text.indexOf(needle);i>=0;i=text.indexOf(needle,i+needle.length)){
+      const range=new Range();
+      range.setStart(...endpoint(i));
+      range.setEnd(...endpoint(i+needle.length));
+      matches.add(range);
+    }
+    CSS.highlights.set('passage-match',matches);
+  }
   function scrollToPassage(id) {
     const el=id?$('#reading').querySelector('#'+CSS.escape(id)):null;
-    if(el){el.scrollIntoView({block:'start',behavior:'instant'});window.scrollBy(0,-28);}
+    markSearchPassage();
+    if(el?.classList.contains('search-passage'))el.scrollIntoView({block:'center',behavior:'instant'});
+    else if(el){el.scrollIntoView({block:'start',behavior:'instant'});window.scrollBy(0,-28);}
     else window.scrollTo({top:0,behavior:'instant'});
   }
   async function navigate() {
@@ -313,6 +351,7 @@
   }
   async function doSearch() {
     const serial=++searchSequence,q=$('#search-input').value.trim(),out=$('#search-results');out.replaceChildren();$('#search-options').hidden=!q;document.body.dataset.searching=q.length>=2?'true':'false';
+    markSearchPassage();
     if(q.length<2){$('#search-status').textContent=q?'Enter at least two characters.':'';return;}
     $('#search-status').textContent='Searching…';
     try {
@@ -333,6 +372,7 @@
           lastChapter=c.id;
         }
         a.innerHTML='<p>'+excerpt+'</p>';out.append(a);}
+      markSearchPassage();
       $('#search-status').textContent=count?`${count} matching paragraph${count===1?'':'s'}${count>60?'. The list shows the first 60':''}.`:'No matching paragraphs.';
     }catch(e){if(serial===searchSequence)$('#search-status').textContent='Search could not load. The text is still available.';}
   }

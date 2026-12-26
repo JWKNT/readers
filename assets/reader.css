@@ -212,3 +212,19 @@ mark{background:color-mix(in srgb,var(--ink) 9%,var(--paper));text-decoration-co
 #word-sources a { overflow-wrap: anywhere; }
 .margin-note p { text-align: start; text-wrap: pretty; }
 .margin-note.is-active .margin-term, .note-leaders path.is-active { color: var(--blue-dark); }
+
+/* Carry the selected excerpt's mark into the reading column. */
+.search-result[aria-current] {
+  background: var(--surface-blue);
+  box-shadow: inset 2px 0 var(--blue);
+  padding-inline: .55rem;
+}
+#reading .search-passage {
+  background: color-mix(in srgb, var(--blue) 6%, transparent);
+  outline: .25rem solid color-mix(in srgb, var(--blue) 6%, transparent);
+}
+.search-result[aria-current] mark, ::highlight(passage-match) {
+  background-color: color-mix(in srgb, var(--blue) 23%, var(--paper));
+  color: var(--ink);
+  text-decoration: underline var(--blue);
+}
