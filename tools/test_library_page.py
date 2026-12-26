@@ -43,6 +43,8 @@ class LibraryPage(unittest.TestCase):
         self.assertEqual(73, sum(book.get('kind') == 'story' for book in self.library))
         volume_counts = [sum(bool(volume['chapters']) for volume in book['volumes'])
                          for book in self.library if book.get('kind') != 'story']
+        series_lists = [tag for tag, attrs in self.catalog.tags if attrs.get('class') == 'volumes']
+        self.assertEqual(series_lists, ['ol' for count in volume_counts if count > 1])
         volume_links = sum(count for count in volume_counts if count > 1)
         self.assertEqual(len(self.library) + volume_links,
                          sum(not urlsplit(link).scheme and not link.startswith('#') for link in self.catalog.links))
@@ -108,7 +110,7 @@ class LibraryPage(unittest.TestCase):
 
     def test_landing_styles_do_not_load_book_typography(self):
         self.assertEqual(['assets/theme/base.css?v=theme-20261009-reading-folio',
-                          'assets/library.css?v=library-20261225-index'], self.catalog.styles)
+                          'assets/library.css?v=library-20261226-volumes'], self.catalog.styles)
         for page in ROOT.glob('*/index.html'):
             self.assertNotIn('assets/library.css', page.read_text(), str(page))
 

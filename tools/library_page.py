@@ -46,13 +46,13 @@ def render_library(root=ROOT, library=None):
             row = (f'<article class="book-entry">\n'
                    f'<h3><a href="{escape(slug)}/">{escape(book["title"])}</a></h3>')
             if len(volumes) > 1:
-                row += '\n<ul class="volumes">'
+                row += '\n<ol class="volumes">'
                 for volume in volumes:
                     first = next(chapter for chapter in manifest['chapters']
                                  if chapter['volume'] == volume['id'])
                     row += (f'\n<li><a href="{escape(slug)}/#{escape(first["id"])}">'
                             f'{escape(volume["title"])}</a></li>')
-                row += '\n</ul>'
+                row += '\n</ol>'
             rows.append(row + '\n</article>')
         stories = [book for book in books if book.get('kind') == 'story']
         if stories:
@@ -77,7 +77,7 @@ def render_library(root=ROOT, library=None):
 <title>Readers</title>
 <script src="assets/theme/theme.js?v=theme-20260930-header-home"></script>
 <link rel="stylesheet" href="assets/theme/base.css?v=theme-20261009-reading-folio">
-<link rel="stylesheet" href="assets/library.css?v=library-20261225-index">
+<link rel="stylesheet" href="assets/library.css?v=library-20261226-volumes">
 <link rel="icon" href="assets/theme/favicons/readers.png">
 <script defer src="assets/retire-offline.js"></script>
 <script defer src="assets/library.js?v=library-20261225-index"></script>
