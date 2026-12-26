@@ -10,9 +10,13 @@ for (const shelf of document.querySelectorAll('.short-stories')) {
   function filter() {
     const query = titleKey(field.value);
     let shown = 0;
+    let previous;
     for (const [row, title] of stories) {
       row.hidden = !title.includes(query);
-      if (!row.hidden) shown++;
+      if (row.hidden) continue;
+      row.toggleAttribute('data-first', row.dataset.initial !== previous);
+      previous = row.dataset.initial;
+      shown++;
     }
     status.textContent = !query ? '' : shown === 0 ? 'No matching stories' : shown === 1 ? '1 story' : shown + ' stories';
   }

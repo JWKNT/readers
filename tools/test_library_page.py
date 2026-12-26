@@ -53,7 +53,15 @@ class LibraryPage(unittest.TestCase):
             self.assertLess(self.page.index(f'id="{author}-title"'), stories)
         self.assertIn('Short stories <span>Gene Wolfe</span>', self.page)
         self.assertIn('placeholder="Find a story" hidden', self.page)
-        self.assertEqual(73, self.page[stories:].count('<li>'))
+        rows = [attrs for tag, attrs in self.catalog.tags if tag == 'li' and 'data-initial' in attrs]
+        self.assertEqual(73, len(rows))
+        previous = None
+        for row in rows:
+            initial = row['data-initial']
+            self.assertEqual('data-first' in row, initial != previous)
+            previous = initial
+        self.assertIn('data-initial="C" data-first><a href="', self.page)
+        self.assertRegex(self.page, r'data-initial="B"><a [^>]+>The Boy Who Hooked the Sun<')
 
     def test_every_catalog_link_resolves(self):
         self.assertEqual(len(self.catalog.ids), len(set(self.catalog.ids)))
@@ -100,7 +108,7 @@ class LibraryPage(unittest.TestCase):
 
     def test_landing_styles_do_not_load_book_typography(self):
         self.assertEqual(['assets/theme/base.css?v=theme-20261009-reading-folio',
-                          'assets/library.css?v=library-20261225'], self.catalog.styles)
+                          'assets/library.css?v=library-20261225-index'], self.catalog.styles)
         for page in ROOT.glob('*/index.html'):
             self.assertNotIn('assets/library.css', page.read_text(), str(page))
 

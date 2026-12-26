@@ -6,12 +6,25 @@ manifests supply the existing first-chapter links for multi-volume readers.
 from html import escape
 import json
 from pathlib import Path
+import re
 
 from link_previews import apply as add_preview, library_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHOR_IDS = {'Gene Wolfe': 'wolfe-title', 'Cixin Liu': 'liu-title',
               'Dan Simmons': 'simmons-title'}
+
+
+def story_index(stories):
+    """Mirror the importer’s article-free sort without reordering the library."""
+    previous = None
+    for story in stories:
+        title = story['title']
+        initial = re.sub(r'^(?:The |An? )', '', title)[:1].upper()
+        marker = ' data-first' if initial != previous else ''
+        yield (f'<li data-initial="{escape(initial)}"{marker}>'
+               f'<a href="{escape(story["id"])}/">{escape(title)}</a></li>')
+        previous = initial
 
 
 def render_library(root=ROOT, library=None):
@@ -50,8 +63,7 @@ def render_library(root=ROOT, library=None):
                 f'Short stories <span>{escape(author)}</span></h2>\n'
                 f'<input type="search" aria-label="Find a story by {escape(author)}" placeholder="Find a story" hidden>\n'
                 '<p role="status"></p></div>\n<ul class="story-list">\n' +
-                '\n'.join(f'<li><a href="{escape(book["id"])}/">{escape(book["title"])}</a></li>'
-                          for book in stories) + '\n</ul>\n</section>')
+                '\n'.join(story_index(stories)) + '\n</ul>\n</section>')
         if rows:
             groups.append(f'<section class="author-group" aria-labelledby="{heading_id}">\n'
                           f'<h2 id="{heading_id}" class="author-heading" tabindex="-1">{escape(author)}</h2>\n'
@@ -65,10 +77,10 @@ def render_library(root=ROOT, library=None):
 <title>Readers</title>
 <script src="assets/theme/theme.js?v=theme-20260930-header-home"></script>
 <link rel="stylesheet" href="assets/theme/base.css?v=theme-20261009-reading-folio">
-<link rel="stylesheet" href="assets/library.css?v=library-20261225">
+<link rel="stylesheet" href="assets/library.css?v=library-20261225-index">
 <link rel="icon" href="assets/theme/favicons/readers.png">
 <script defer src="assets/retire-offline.js"></script>
-<script defer src="assets/library.js?v=library-20261225"></script>
+<script defer src="assets/library.js?v=library-20261225-index"></script>
 </head>
 <body class="library-page">
 <a class="skip-link" href="#catalog">Skip to books</a>
